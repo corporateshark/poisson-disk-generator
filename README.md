@@ -71,3 +71,7 @@ Jittered grid
 Hammersley points
 
 ![Points](.github/6_Hammersley.png)
+
+R-sequence points
+
+![Points](.github/7_RSequence.png)
