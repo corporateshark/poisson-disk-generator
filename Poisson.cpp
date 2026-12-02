@@ -363,7 +363,7 @@ void PrintBanner() {
   std::cout << "support@linderdaum.com http://www.linderdaum.com http://blog.linderdaum.com" << std::endl;
   std::cout << std::endl;
   std::cout << "Usage: Poisson [density-map-rgb24.bmp] [--raw-points] [--num-points=<value>] [--square] [--vogel-disk | --jittered-grid | "
-               "--hammersley] [--shuffle] [--save-frames] [--save-video[=<skip-frames>]]"
+               "--hammersley | --r-sequence] [--shuffle] [--save-frames] [--save-video[=<skip-frames>]]"
             << std::endl;
   std::cout << std::endl;
 }
@@ -422,6 +422,7 @@ int main(int argc, char** argv) {
   const bool cmdJitteredGrid = hasCmdLineArg("--jittered-grid");
 
   const bool cmdHammersley = hasCmdLineArg("--hammersley");
+  const bool cmdRSequence = hasCmdLineArg("--r-sequence");
 
   const bool cmdShuffle = hasCmdLineArg("--shuffle");
   const bool cmdSaveFrames = hasCmdLineArg("--save-frames");
@@ -438,6 +439,7 @@ int main(int argc, char** argv) {
   auto Points = cmdVogelDisk      ? PoissonGenerator::generateVogelPoints(numPoints)
                 : cmdJitteredGrid ? PoissonGenerator::generateJitteredGridPoints(numPoints, PRNG, !cmdSquare)
                 : cmdHammersley   ? PoissonGenerator::generateHammersleyPoints(numPoints)
+                : cmdRSequence    ? PoissonGenerator::generateRSequencePoints(numPoints, !cmdSquare)
                                   : PoissonGenerator::generatePoissonPoints(numPoints, PRNG, !cmdSquare);
 
   // prepare BGR image

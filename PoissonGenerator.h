@@ -373,6 +373,43 @@ std::vector<Point> generateHammersleyPoints(uint32_t numPoints) {
   return samplePoints;
 }
 
+/**
+   Return a vector of points from the 2D Roberts quasirandom sequence (R2) evaluated in 32-bit fixed point
+   http://extremelearning.com.au/unreasonable-effectiveness-of-quasirandom-sequences/
+   https://github.com/anael-seghezzi/Maratis-Tiny-C-library/wiki/Roberts-quasirandom-sequences-in-fixed-point
+
+   isCircle - 'true' to keep only the points inside a circle
+   seedX, seedY - initial state of the sequence
+**/
+std::vector<Point> generateRSequencePoints(uint32_t numPoints, bool isCircle = false, uint32_t seedX = 0, uint32_t seedY = 0) {
+  // 2^32 * (1/phi)^(i+1) rounded to odd, phi = 1.324717957244746 (plastic number)
+  const uint32_t kAlphaX = 0xC13FA9A9u;
+  const uint32_t kAlphaY = 0x91E10DA5u;
+
+  std::vector<Point> samplePoints;
+
+  samplePoints.reserve(numPoints);
+
+  uint32_t zx = seedX;
+  uint32_t zy = seedY;
+
+  for (uint64_t i = 0; samplePoints.size() < numPoints && i < (1ull << 32); i++) {
+    // wraps modulo 2^32, i.e. keeps the fractional part
+    zx += kAlphaX;
+    zy += kAlphaY;
+
+    // top 24 bits are exact in float, so the result stays in [0..1)
+    const Point p(float(zx >> 8) * (1.0f / 16777216.0f), float(zy >> 8) * (1.0f / 16777216.0f));
+
+    if (isCircle && !p.isInCircle())
+      continue;
+
+    samplePoints.push_back(p);
+  }
+
+  return samplePoints;
+}
+
 template<typename PRNG = DefaultPRNG>
 void shuffle(std::vector<Point>& points, PRNG& generator) {
   const int length = (int)points.size();
